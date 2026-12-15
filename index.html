@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="鞋店记账" />
   <meta name="theme-color" content="#059669" />
-  <title>邾城街鞋店 · 智能库存与记账管理系统</title>
+  <title>邾城街鞋店 · 智能库存与记账管理系统 V5</title>
   <style>
     :root {
       --primary: #059669;
@@ -18,6 +18,7 @@
       --amber: #D97706;
       --amber-bg: #FFFBEB;
       --danger: #DC2626;
+      --danger-dark: #991B1B;
       --danger-bg: #FEF2F2;
       --bg-page: #F3F4F6;
       --bg-card: #FFFFFF;
@@ -121,14 +122,25 @@
       text-align: left;
     }
 
-    /* ==================== MAIN CONTENT ==================== */
+    /* ==================== MAIN CONTENT & SWIPE ANIMATION ==================== */
     .main-content {
       flex: 1;
-      padding: 12px 12px 86px;
+      padding: 12px 12px 88px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      touch-action: pan-y;
     }
+    @keyframes slideInFromRight {
+      from { opacity: 0.45; transform: translateX(28px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInFromLeft {
+      from { opacity: 0.45; transform: translateX(-28px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .slide-left { animation: slideInFromRight 0.2s ease-out; }
+    .slide-right { animation: slideInFromLeft 0.2s ease-out; }
 
     /* ==================== BOTTOM NAV ==================== */
     .bottom-nav {
@@ -177,15 +189,19 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .field-group { margin-bottom: 10px; }
     .field-group:last-child { margin-bottom: 0; }
     .field-label {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-size: 14px;
       font-weight: 700;
       color: var(--text-2);
       margin-bottom: 5px;
+      gap: 6px;
     }
     .f-select, .f-input, .f-textarea {
       width: 100%;
@@ -202,6 +218,12 @@
     .f-select:focus, .f-input:focus, .f-textarea:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
+    }
+    .f-input-sm {
+      min-height: 40px;
+      padding: 6px 10px;
+      font-size: 14.5px;
+      font-weight: 600;
     }
     .f-textarea { min-height: 82px; font-weight: 500; resize: vertical; }
 
@@ -263,8 +285,25 @@
     .btn-sm-tag {
       padding: 5px 10px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
+      white-space: nowrap;
+    }
+    .toggle-pill {
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1.5px solid #D1D5DB;
+      background: #F9FAFB;
+      color: var(--text-2);
+      white-space: nowrap;
+      min-height: 40px;
+    }
+    .toggle-pill.active {
+      border-color: var(--primary);
+      background: var(--primary-bg);
+      color: var(--primary);
     }
 
     /* ==================== STATS & BADGES ==================== */
@@ -290,6 +329,27 @@
       color: #065F46;
       margin: 10px 0;
     }
+    .summary-strip.danger-strip {
+      background: var(--danger-bg);
+      border-color: #FCA5A5;
+      color: var(--danger-dark);
+    }
+
+    .recon-bar {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-around;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-2);
+    }
 
     .pill {
       display: inline-block;
@@ -303,6 +363,18 @@
     .pill-amber { background: var(--amber-bg); color: var(--amber); }
     .pill-red { background: var(--danger-bg); color: var(--danger); }
     .pill-gray { background: #F3F4F6; color: var(--text-2); }
+
+    .weather-tag {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      color: #0369A1;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
 
     /* ==================== LISTS & MATRICES ==================== */
     .feed-row {
@@ -330,7 +402,8 @@
     }
     .size-chip.ok { background: var(--primary-bg); border-color: #A7F3D0; color: #047857; }
     .size-chip.low { background: var(--amber-bg); border-color: #FDE68A; color: #B45309; }
-    .size-chip.out { background: var(--danger-bg); border-color: #FECACA; color: var(--danger); opacity: 0.72; }
+    .size-chip.out { background: var(--danger-bg); border-color: #FECACA; color: var(--danger); opacity: 0.78; }
+    .size-chip.neg { background: #7F1D1D; border-color: #DC2626; color: #FFFFFF; }
 
     .in-matrix {
       display: grid;
@@ -376,6 +449,7 @@
       font-size: 14.5px;
     }
     .st-row.diff { background: var(--amber-bg); border-radius: 8px; }
+    .st-row.neg-row { background: var(--danger-bg); border-radius: 8px; }
     .st-input {
       width: 52px;
       height: 32px;
@@ -384,6 +458,47 @@
       font-weight: 800;
       border: 1.5px solid #D1D5DB;
       border-radius: 8px;
+    }
+
+    /* ==================== CHIP MANAGEMENT ==================== */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 8px;
+    }
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 99px;
+      background: #F3F4F6;
+      border: 1px solid #D1D5DB;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .cat-chip-del {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #E5E7EB;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .inline-add-box {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 8px;
+      background: #F8FAFC;
+      border: 1px dashed var(--blue);
+      border-radius: 10px;
     }
 
     /* ==================== DASHBOARD GRID ==================== */
@@ -396,6 +511,22 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
       gap: 12px;
+    }
+    .review-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+    .review-table th, .review-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .review-table th {
+      color: var(--text-2);
+      font-weight: 800;
+      background: #F9FAFB;
     }
 
     /* ==================== LOCK SCREEN ==================== */
@@ -569,7 +700,7 @@
         </div>
       </div>
       <button class="weather-bar" onclick="openWeatherModal()">
-        <span id="top-weather-text">🌤 武汉邾城街 · 点击记录今日天气与备注</span>
+        <span id="top-weather-text">🌤 武汉邾城街 · 正在自动同步今日天气...</span>
         <span style="text-decoration:underline;font-size:12px;flex-shrink:0;">编辑 ✎</span>
       </button>
     </header>
@@ -595,7 +726,7 @@
         <button style="font-size:20px;color:var(--text-3);" onclick="closeModal('weather-modal')">✕</button>
       </div>
       <button class="btn-outline c-blue" style="width:100%;margin-bottom:10px;border-color:var(--blue);" onclick="fetchAutoWeather()">
-        📡 一键联网自动获取今日新洲区天气
+        📡 一键重新获取今日新洲区天气
       </button>
       <div class="grid-2 field-group">
         <div>
@@ -632,8 +763,8 @@
         </div>
       </div>
       <div class="field-group">
-        <label class="field-label">今日经营备注（进货复盘参考）</label>
-        <textarea id="wm-note" class="f-textarea" placeholder="如：今天降温明显，加绒棉鞋和老人鞋卖得最快..."></textarea>
+        <label class="field-label">今日经营备注（寒潮 / 赶集日 / 复盘参考）</label>
+        <textarea id="wm-note" class="f-textarea" placeholder="如：今天降温明显/赶集日，加绒棉鞋和老人鞋卖得最快..."></textarea>
       </div>
       <div class="grid-2 mt-3">
         <button class="btn-outline" onclick="closeModal('weather-modal')">取消</button>
@@ -659,30 +790,35 @@
           <input id="ns-name" class="f-input" placeholder="如 加绒男棉鞋" />
         </div>
       </div>
-      <div class="grid-2 field-group">
-        <div>
-          <label class="field-label">鞋品大类</label>
-          <select id="ns-cat" class="f-select">
-            <option value="男鞋">男鞋</option>
-            <option value="女鞋">女鞋</option>
-            <option value="老人鞋">老人鞋</option>
-            <option value="童鞋">童鞋</option>
-            <option value="拖鞋/凉鞋">拖鞋/凉鞋</option>
-          </select>
-        </div>
-        <div>
-          <label class="field-label">细分品类</label>
-          <select id="ns-sub" class="f-select">
-            <option value="棉鞋/加绒">棉鞋/加绒</option>
-            <option value="健步鞋/老人鞋">健步鞋/老人鞋</option>
-            <option value="运动鞋">运动鞋</option>
-            <option value="皮鞋">皮鞋</option>
-            <option value="靴子">靴子</option>
-            <option value="板鞋">板鞋</option>
-            <option value="凉鞋/拖鞋">凉鞋/拖鞋</option>
-          </select>
+
+      <!-- Category with Inline + Add -->
+      <div class="field-group">
+        <label class="field-label">
+          <span>鞋品大类</span>
+          <button type="button" class="btn-sm-tag pill-blue" onclick="toggleInlineCatAdd('cat')">+ 新增</button>
+        </label>
+        <select id="ns-cat" class="f-select"></select>
+        <div id="ns-cat-add-box" class="inline-add-box hidden">
+          <input id="ns-cat-new-input" class="f-input f-input-sm" style="flex:1;" placeholder="输入新大类，如 劳保鞋" />
+          <button type="button" class="btn-sm-tag" style="background:var(--blue);color:#fff;" onclick="saveInlineCategory('cat')">保存</button>
+          <button type="button" class="btn-sm-tag pill-gray" onclick="toggleInlineCatAdd('cat', false)">取消</button>
         </div>
       </div>
+
+      <!-- Sub-Category with Inline + Add -->
+      <div class="field-group">
+        <label class="field-label">
+          <span>细分品类</span>
+          <button type="button" class="btn-sm-tag pill-blue" onclick="toggleInlineCatAdd('sub')">+ 新增</button>
+        </label>
+        <select id="ns-sub" class="f-select"></select>
+        <div id="ns-sub-add-box" class="inline-add-box hidden">
+          <input id="ns-sub-new-input" class="f-input f-input-sm" style="flex:1;" placeholder="输入新细分，如 雪地靴" />
+          <button type="button" class="btn-sm-tag" style="background:var(--blue);color:#fff;" onclick="saveInlineCategory('sub')">保存</button>
+          <button type="button" class="btn-sm-tag pill-gray" onclick="toggleInlineCatAdd('sub', false)">取消</button>
+        </div>
+      </div>
+
       <div class="grid-2 field-group">
         <div>
           <label class="field-label">默认进货价 (元)</label>
@@ -711,12 +847,12 @@
 
   <!-- CONFIRM MODAL (NO NATIVE confirm()) -->
   <div id="confirm-modal" class="modal-mask hidden">
-    <div class="modal-box" style="max-width:360px;text-align:center;">
+    <div class="modal-box" style="max-width:370px;text-align:center;">
       <div style="font-size:34px;margin-bottom:8px;">⚠️</div>
       <h3 id="cm-title" style="font-size:18px;font-weight:900;margin-bottom:8px;">确认操作</h3>
-      <p id="cm-msg" style="font-size:14.5px;color:var(--text-2);margin-bottom:16px;"></p>
+      <p id="cm-msg" style="font-size:14.5px;color:var(--text-2);margin-bottom:16px;white-space:pre-line;"></p>
       <div class="grid-2">
-        <button class="btn-outline" onclick="closeModal('confirm-modal')">取消</button>
+        <button id="cm-cancel-btn" class="btn-outline" onclick="closeModal('confirm-modal')">取消</button>
         <button id="cm-ok-btn" class="btn-danger-lg">确认执行</button>
       </div>
     </div>
@@ -735,7 +871,6 @@
         'Content-Type': 'application/json',
         ...extra
       };
-      // Only attach Authorization Bearer if key is a JWT (starts with eyJ)
       if (SUPABASE_KEY.startsWith('eyJ')) {
         h['Authorization'] = `Bearer ${SUPABASE_KEY}`;
       }
@@ -787,6 +922,9 @@
     // 2. APP STATE & CONSTANTS
     // =========================================================================
     const ALL_SIZES = ['35','36','37','38','39','40','41','42','43','44','45'];
+    const BOTTOM_TABS = ['sale', 'inventory', 'inbound', 'stocktake', 'abnormal'];
+    const DEFAULT_CATEGORIES = ['男鞋','女鞋','老人鞋','童鞋','拖鞋/凉鞋'];
+    const DEFAULT_SUB_CATEGORIES = ['棉鞋/加绒','健步鞋/老人鞋','运动鞋','皮鞋','靴子','板鞋','凉鞋/拖鞋'];
 
     const SET_TEMPLATES = {
       man10:    { label: '男鞋标准一手 (10双: 39-44)', map: { '39':1,'40':2,'41':2,'42':2,'43':2,'44':1 } },
@@ -801,6 +939,11 @@
       lockRole: '爸爸',
       activeTab: 'sale', // sale | inventory | inbound | stocktake | abnormal | dashboard
       pinCode: '8888',
+      weatherAutoTried: false,
+
+      // Synced Custom Categories
+      categories: [...DEFAULT_CATEGORIES],
+      subCategories: [...DEFAULT_SUB_CATEGORIES],
 
       // DB tables
       styles: [],
@@ -818,7 +961,9 @@
         qty: 1,
         discount: '原价不优惠',
         customAmount: '',
-        payment: '微信'
+        payment: '微信',
+        search: '',
+        hideOutOfStock: true
       },
 
       // Inventory Filter
@@ -859,10 +1004,16 @@
     };
 
     // =========================================================================
-    // 3. DATE, WEATHER & UTILITY HELPERS
+    // 3. DATE, WEATHER, GOLDEN SIZE & UTILITY HELPERS
     // =========================================================================
     function getTodayStr() {
       const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getDateDaysAgo(days) {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
@@ -887,10 +1038,60 @@
       if (code <= 2) return '多云';
       if (code === 3 || code === 45 || code === 48) return '阴';
       if ((code >= 51 && code <= 61) || code === 80) return '小雨';
-      if ((code >= 63 && code <= 65) || code >= 81 && code <= 82 || code >= 95) return '中到大雨';
+      if ((code >= 63 && code <= 65) || (code >= 81 && code <= 82) || code >= 95) return '中到大雨';
       if (code >= 66 && code <= 69) return '雨夹雪';
-      if (code >= 71 && code <= 77 || code === 85 || code === 86) return '雪';
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return '雪';
       return '多云';
+    }
+
+    function getWeatherEmoji(w) {
+      const map = {
+        '晴': '☀️',
+        '多云': '⛅',
+        '阴': '☁️',
+        '小雨': '🌦️',
+        '中到大雨': '🌧️',
+        '雨夹雪': '🌨️',
+        '雪': '❄️',
+        '降温大风': '💨'
+      };
+      return map[w] || '🌤';
+    }
+
+    function getWeatherGroup(w) {
+      if (w === '晴' || w === '多云') return '晴/多云';
+      if (w === '阴' || w === '小雨' || w === '中到大雨') return '阴/雨';
+      return '雨雪/降温';
+    }
+
+    function isGoldenSize(category, size) {
+      const sz = String(size);
+      if (category === '女鞋') return ['37','38'].includes(sz);
+      if (category === '男鞋') return ['41','42'].includes(sz);
+      if (category === '老人鞋') return ['38','39','40','41'].includes(sz);
+      return ['38','39','40','41'].includes(sz);
+    }
+
+    function getRecent30DaySalesMap() {
+      const cutoff = getDateDaysAgo(30);
+      const map = {};
+      state.sales.forEach(s => {
+        if ((s.sale_date || '') >= cutoff) {
+          map[s.style_code] = (map[s.style_code] || 0) + Number(s.qty || 0);
+        }
+      });
+      return map;
+    }
+
+    function isSlowMovingStyle(code, recentSalesMap) {
+      const tot = getStyleTotalStock(code);
+      const sold30 = recentSalesMap ? (recentSalesMap[code] || 0) : 0;
+      return tot > 0 && sold30 === 0;
+    }
+
+    function hasGoldenShortage(st) {
+      const skus = getSkusByStyle(st.code);
+      return skus.some(k => isGoldenSize(st.category, k.size) && Number(k.stock) <= 1);
     }
 
     function showLoading(text = '正在同步云端鞋库...') {
@@ -911,16 +1112,25 @@
         el.style.opacity = '0';
         el.style.transition = 'opacity 0.25s';
         setTimeout(() => el.remove(), 260);
-      }, 3200);
+      }, 3000);
     }
 
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function openModal(id) {
+      if (id === 'add-style-modal') {
+        populateAddStyleSelects();
+        toggleInlineCatAdd('cat', false);
+        toggleInlineCatAdd('sub', false);
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     let confirmCallback = null;
-    function showConfirm(title, msg, onOk) {
+    function showConfirm(title, msg, onOk, okLabel = '确认执行', cancelLabel = '取消') {
       document.getElementById('cm-title').textContent = title;
       document.getElementById('cm-msg').textContent = msg;
+      document.getElementById('cm-ok-btn').textContent = okLabel;
+      document.getElementById('cm-cancel-btn').textContent = cancelLabel;
       confirmCallback = onOk;
       document.getElementById('cm-ok-btn').onclick = async () => {
         closeModal('confirm-modal');
@@ -940,11 +1150,11 @@
       return f ? Number(f.stock) : 0;
     }
     function getStyleTotalStock(code) {
-      return getSkusByStyle(code).reduce((s, k) => s + Math.max(0, Number(k.stock)), 0);
+      return getSkusByStyle(code).reduce((s, k) => s + Number(k.stock), 0);
     }
 
     // =========================================================================
-    // 4. DATA SYNC & LOCK SCREEN
+    // 4. DATA SYNC, AUTO WEATHER & LOCK SCREEN
     // =========================================================================
     async function syncAllData(showTip = false) {
       showLoading('正在同步云端数据...');
@@ -956,7 +1166,7 @@
           sb.select('sales', 'order=created_at.desc&limit=500'),
           sb.select('stocktakes', 'order=created_at.desc&limit=200'),
           sb.select('adjustments', 'order=created_at.desc&limit=200'),
-          sb.select('daily_weather', 'order=weather_date.desc&limit=60'),
+          sb.select('daily_weather', 'order=weather_date.desc&limit=90'),
           sb.select('store_settings', '')
         ]);
 
@@ -968,13 +1178,37 @@
         state.adjustments = adjustments || [];
         state.weathers = weathers || [];
 
-        const pinRow = (settings || []).find(s => s.key === 'pin_code');
+        const settingsList = settings || [];
+        const pinRow = settingsList.find(s => s.key === 'pin_code');
         if (pinRow && pinRow.value) state.pinCode = String(pinRow.value);
+
+        // Load synced custom categories & sub-categories
+        const catRow = settingsList.find(s => s.key === 'custom_categories');
+        if (catRow && catRow.value) {
+          try {
+            const parsed = JSON.parse(catRow.value);
+            if (Array.isArray(parsed) && parsed.length > 0) state.categories = parsed;
+          } catch (_) {}
+        }
+        const subRow = settingsList.find(s => s.key === 'custom_sub_categories');
+        if (subRow && subRow.value) {
+          try {
+            const parsed = JSON.parse(subRow.value);
+            if (Array.isArray(parsed) && parsed.length > 0) state.subCategories = parsed;
+          } catch (_) {}
+        }
 
         ensureDefaults();
         renderHeader();
         renderMain();
         if (showTip) showToast('✅ 云端数据已同步最新');
+
+        // Silent daily weather auto-sync if today's record is missing
+        const today = getTodayStr();
+        if (!state.weatherAutoTried && !state.weathers.some(w => w.weather_date === today)) {
+          state.weatherAutoTried = true;
+          autoFetchAndSaveWeatherSilent();
+        }
       } catch (err) {
         console.error(err);
         showToast('同步失败：' + err.message, 'err');
@@ -983,10 +1217,43 @@
       }
     }
 
+    async function autoFetchAndSaveWeatherSilent() {
+      try {
+        const today = getTodayStr();
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=30.8414&longitude=114.8011&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=Asia%2FShanghai&forecast_days=1');
+        if (!res.ok) return;
+        const data = await res.json();
+        const weather = mapWmoWeather(data.daily.weathercode[0]);
+        const temp_high = Math.round(data.daily.temperature_2m_max[0]);
+        const temp_low = Math.round(data.daily.temperature_2m_min[0]);
+        const season = getSeasonByDate(today);
+        const row = {
+          weather_date: today,
+          location: '武汉市新洲区邾城街',
+          season,
+          weather,
+          temp_high,
+          temp_low,
+          temp_zone: getTempZone(temp_high),
+          note: '',
+          updated_at: new Date().toISOString()
+        };
+        await sb.upsert('daily_weather', row, 'weather_date');
+        state.weathers = [row, ...state.weathers.filter(w => w.weather_date !== today)];
+        renderHeader();
+        if (state.activeTab === 'sale' || state.activeTab === 'dashboard') {
+          renderMain();
+        }
+      } catch (_) {
+        // Silent failure if offline
+      }
+    }
+
     function ensureDefaults() {
       if (state.styles.length > 0) {
-        if (!getStyle(state.sale.styleCode)) {
-          state.sale.styleCode = state.styles[0].code;
+        const filteredSaleStyles = getFilteredSaleStyles();
+        if (!filteredSaleStyles.some(s => s.code === state.sale.styleCode)) {
+          state.sale.styleCode = filteredSaleStyles.length > 0 ? filteredSaleStyles[0].code : state.styles[0].code;
         }
         const saleSkus = getSkusByStyle(state.sale.styleCode);
         if (!saleSkus.some(k => k.size === state.sale.size)) {
@@ -1049,7 +1316,7 @@
       showToast(`已切换操作人：${state.operator}`);
     }
 
-    function switchTab(tab) {
+    function switchTab(tab, swipeDir = '') {
       state.activeTab = tab;
       document.getElementById('app-shell').classList.toggle('wide-mode', tab === 'dashboard');
       document.getElementById('btn-dash-toggle').classList.toggle('active', tab === 'dashboard');
@@ -1058,6 +1325,13 @@
       });
       if (tab === 'stocktake') initStocktakeDraft();
       renderMain();
+
+      if (swipeDir) {
+        const mc = document.getElementById('main-content');
+        mc.classList.remove('slide-left', 'slide-right');
+        void mc.offsetWidth;
+        mc.classList.add(swipeDir === 'left' ? 'slide-left' : 'slide-right');
+      }
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -1071,7 +1345,9 @@
       const tw = state.weathers.find(w => w.weather_date === today);
       const wtEl = document.getElementById('top-weather-text');
       if (tw) {
-        wtEl.textContent = `🌤 邾城街 ${today.slice(5)} · ${tw.weather} ${tw.temp_low}~${tw.temp_high}℃ (${tw.season})`;
+        const em = getWeatherEmoji(tw.weather);
+        const noteTag = tw.note ? ' · 📝有备注' : '';
+        wtEl.textContent = `${em} 邾城街 ${today.slice(5)} · ${tw.weather} ${tw.temp_low}~${tw.temp_high}℃ (${tw.season})${noteTag}`;
       } else {
         wtEl.textContent = `🌤 武汉邾城街 ${today.slice(5)} · 点击自动获取今日天气与写备注`;
       }
@@ -1088,8 +1364,117 @@
     }
 
     // =========================================================================
-    // 5. MODULE 1: 💰 卖鞋记账（默认首页，极简下拉一屏开单）
+    // 5. CUSTOM CATEGORY MANAGEMENT (CLOUD-SYNCED)
     // =========================================================================
+    function populateAddStyleSelects(selectedCat, selectedSub) {
+      const catSel = document.getElementById('ns-cat');
+      const subSel = document.getElementById('ns-sub');
+      if (!catSel || !subSel) return;
+      const curCat = selectedCat || catSel.value || state.categories[0];
+      const curSub = selectedSub || subSel.value || state.subCategories[0];
+      catSel.innerHTML = state.categories.map(c =>
+        `<option value="${c}" ${c === curCat ? 'selected' : ''}>${c}</option>`
+      ).join('');
+      subSel.innerHTML = state.subCategories.map(c =>
+        `<option value="${c}" ${c === curSub ? 'selected' : ''}>${c}</option>`
+      ).join('');
+    }
+
+    function toggleInlineCatAdd(type, forceState) {
+      const box = document.getElementById(type === 'cat' ? 'ns-cat-add-box' : 'ns-sub-add-box');
+      const inp = document.getElementById(type === 'cat' ? 'ns-cat-new-input' : 'ns-sub-new-input');
+      const shouldShow = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !shouldShow);
+      if (shouldShow) {
+        inp.value = '';
+        inp.focus();
+      }
+    }
+
+    async function saveInlineCategory(type) {
+      const inp = document.getElementById(type === 'cat' ? 'ns-cat-new-input' : 'ns-sub-new-input');
+      const val = inp.value.trim();
+      if (!val) {
+        showToast('请输入品类名称', 'warn');
+        return;
+      }
+      await addCustomCategoryValue(type, val, true);
+      toggleInlineCatAdd(type, false);
+    }
+
+    async function addCustomCategoryValue(type, val, fromModal = false) {
+      const list = type === 'cat' ? state.categories : state.subCategories;
+      const key = type === 'cat' ? 'custom_categories' : 'custom_sub_categories';
+      if (list.includes(val)) {
+        if (fromModal) populateAddStyleSelects(type === 'cat' ? val : null, type === 'sub' ? val : null);
+        showToast(`「${val}」已存在，已自动选中`);
+        return;
+      }
+      const next = [...list, val];
+      showLoading('正在云端保存新品类...');
+      try {
+        await sb.upsert('store_settings', { key, value: JSON.stringify(next) }, 'key');
+        if (type === 'cat') state.categories = next;
+        else state.subCategories = next;
+        if (fromModal) {
+          populateAddStyleSelects(type === 'cat' ? val : null, type === 'sub' ? val : null);
+        }
+        renderMain();
+        showToast(`✅ 已新增${type === 'cat' ? '大类' : '细分品类'}：${val}`);
+      } catch (err) {
+        showToast('保存品类失败：' + err.message, 'err');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    async function removeCustomCategoryValue(type, val) {
+      const list = type === 'cat' ? state.categories : state.subCategories;
+      const key = type === 'cat' ? 'custom_categories' : 'custom_sub_categories';
+      if (list.length <= 1) {
+        showToast('至少需要保留 1 个品类', 'warn');
+        return;
+      }
+      const next = list.filter(x => x !== val);
+      showLoading('正在更新云端品类...');
+      try {
+        await sb.upsert('store_settings', { key, value: JSON.stringify(next) }, 'key');
+        if (type === 'cat') state.categories = next;
+        else state.subCategories = next;
+        renderMain();
+        showToast(`已移除品类：${val}`);
+      } catch (err) {
+        showToast('删除失败：' + err.message, 'err');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    // =========================================================================
+    // 6. MODULE 1: 💰 卖鞋记账（快搜 + 隐藏断码 + 直接填实收价 + 10秒对账条）
+    // =========================================================================
+    function getFilteredSaleStyles() {
+      const kw = (state.sale.search || '').trim().toLowerCase();
+      const recentMap = getRecent30DaySalesMap();
+      let list = state.styles.filter(st => {
+        const matchKw = !kw || st.code.toLowerCase().includes(kw) || st.name.toLowerCase().includes(kw);
+        if (!matchKw) return false;
+        // If user actively searches, allow seeing 0-stock matches too; otherwise respect hideOutOfStock
+        if (!kw && state.sale.hideOutOfStock && getStyleTotalStock(st.code) <= 0) return false;
+        return true;
+      });
+      if (list.length === 0 && !kw && state.styles.length > 0) {
+        list = [...state.styles];
+      }
+      list.sort((a, b) => {
+        const sa = recentMap[a.code] || 0;
+        const sbSales = recentMap[b.code] || 0;
+        if (sbSales !== sa) return sbSales - sa;
+        return a.code.localeCompare(b.code);
+      });
+      return list;
+    }
+
     function calcSaleNumbers() {
       const st = getStyle(state.sale.styleCode);
       const retail = st ? Number(st.retail_price) : 0;
@@ -1102,12 +1487,24 @@
       else if (d === '减10元') actual = Math.max(0, baseTotal - 10);
       else if (d === '减20元') actual = Math.max(0, baseTotal - 20);
       else if (d === '减30元') actual = Math.max(0, baseTotal - 30);
-      else if (d === '自定义改价') {
+      else if (d === '直接填实收价') {
         actual = state.sale.customAmount !== '' ? Math.max(0, Number(state.sale.customAmount) || 0) : baseTotal;
       }
+      const discountAmt = Math.max(0, baseTotal - actual);
       const profit = actual - cost * qty;
       const curStock = getSkuStock(state.sale.styleCode, state.sale.size);
-      return { retail, cost, qty, actual, profit, curStock, remain: curStock - qty };
+      return { retail, cost, qty, baseTotal, actual, discountAmt, profit, curStock, remain: curStock - qty };
+    }
+
+    function buildSaleStripHTML(num) {
+      const warnParts = [];
+      if (num.remain < 0) warnParts.push(`⚠️ 库存不足(售后余${num.remain}双)`);
+      if (num.profit < 0) warnParts.push(`⚠️ 低于进价(亏¥${Math.abs(num.profit)})`);
+      const discText = num.discountAmt > 0 ? ` · 优惠¥${num.discountAmt}` : '';
+      if (warnParts.length > 0) {
+        return `实收 ¥${num.actual}${discText} · ${warnParts.join(' · ')}`;
+      }
+      return `实收 ¥${num.actual}${discText} · 预估毛利 ¥${num.profit} · 卖后余 ${num.remain} 双`;
     }
 
     function renderSaleTab(el) {
@@ -1116,6 +1513,13 @@
       const tQty = todaySales.reduce((s, x) => s + Number(x.qty), 0);
       const tRev = todaySales.reduce((s, x) => s + Number(x.actual_amount), 0);
       const tProfit = todaySales.reduce((s, x) => s + Number(x.profit), 0);
+
+      // Closing-time 10-second reconciliation totals
+      const payTotals = { '微信': 0, '支付宝': 0, '现金': 0, '混合': 0 };
+      todaySales.forEach(s => {
+        const pm = s.payment_method || '微信';
+        payTotals[pm] = (payTotals[pm] || 0) + Number(s.actual_amount || 0);
+      });
 
       if (state.styles.length === 0) {
         el.innerHTML = `
@@ -1129,23 +1533,48 @@
         return;
       }
 
+      const filteredStyles = getFilteredSaleStyles();
+      if (filteredStyles.length > 0 && !filteredStyles.some(s => s.code === state.sale.styleCode)) {
+        state.sale.styleCode = filteredStyles[0].code;
+        const sks = getSkusByStyle(state.sale.styleCode);
+        const av = sks.find(k => k.stock > 0) || sks[0];
+        state.sale.size = av ? av.size : '40';
+      }
+
       const skus = getSkusByStyle(state.sale.styleCode);
       const num = calcSaleNumbers();
+      const isDanger = num.remain < 0 || num.profit < 0;
+      const todayWeather = state.weathers.find(w => w.weather_date === today);
 
       el.innerHTML = `
         <!-- Today 3 KPI Strip -->
         <div class="grid-3">
           <div class="kpi-mini"><div class="kpi-mini-l">今日销量</div><div class="kpi-mini-v c-blue">${tQty} 双</div></div>
           <div class="kpi-mini"><div class="kpi-mini-l">今日实收</div><div class="kpi-mini-v c-green">¥${tRev.toFixed(0)}</div></div>
-          <div class="kpi-mini"><div class="kpi-mini-l">今日毛利</div><div class="kpi-mini-v c-amber">¥${tProfit.toFixed(0)}</div></div>
+          <div class="kpi-mini"><div class="kpi-mini-l">今日毛利</div><div class="kpi-mini-v ${tProfit < 0 ? 'c-red' : 'c-amber'}">¥${tProfit.toFixed(0)}</div></div>
         </div>
 
         <!-- 5-Dropdown One-Screen Sale Card -->
         <div class="card" style="border:1.5px solid #A7F3D0;">
+          <!-- Fast Search + Hide 0-Stock Toggle -->
+          <div class="flex-between field-group" style="gap:6px;">
+            <input id="sale-search-input" class="f-input f-input-sm" style="flex:1;"
+              placeholder="🔍 搜货号或鞋名..."
+              value="${state.sale.search}"
+              oninput="onSaleSearchInput(this.value)" />
+            <button type="button" class="toggle-pill ${state.sale.hideOutOfStock ? 'active' : ''}"
+              onclick="state.sale.hideOutOfStock=!state.sale.hideOutOfStock; renderMain()">
+              ${state.sale.hideOutOfStock ? '✓ 隐藏断码款' : '显示全部款'}
+            </button>
+          </div>
+
           <div class="field-group">
-            <label class="field-label">1. 选择鞋款</label>
-            <select class="f-select" onchange="onSaleStyleChange(this.value)">
-              ${state.styles.map(st => {
+            <label class="field-label">
+              <span>1. 选择鞋款（热销优先）</span>
+              <span class="c-muted" style="font-size:12px;">共 ${filteredStyles.length} 款</span>
+            </label>
+            <select id="sale-style-select" class="f-select" onchange="onSaleStyleChange(this.value)">
+              ${filteredStyles.map(st => {
                 const tot = getStyleTotalStock(st.code);
                 return `<option value="${st.code}" ${st.code === state.sale.styleCode ? 'selected' : ''}>${st.code} ${st.name} (总余${tot}双) ¥${st.retail_price}</option>`;
               }).join('')}
@@ -1155,10 +1584,10 @@
           <div class="grid-2 field-group">
             <div>
               <label class="field-label">2. 选择尺码</label>
-              <select class="f-select" onchange="state.sale.size=this.value; renderMain()">
+              <select id="sale-size-select" class="f-select" onchange="state.sale.size=this.value; renderMain()">
                 ${skus.map(k => `
                   <option value="${k.size}" ${k.size === state.sale.size ? 'selected' : ''}>
-                    ${k.size}码 ${k.stock <= 0 ? '(已断码)' : `(余${k.stock}双)`}
+                    ${k.size}码 ${k.stock < 0 ? `(缺${Math.abs(k.stock)}双)` : (k.stock === 0 ? '(已断码)' : `(余${k.stock}双)`)}
                   </option>
                 `).join('')}
               </select>
@@ -1173,9 +1602,12 @@
 
           <div class="grid-2 field-group">
             <div>
-              <label class="field-label">4. 优惠 / 抹零</label>
-              <select class="f-select" onchange="state.sale.discount=this.value; renderMain()">
-                ${['原价不优惠','减5元','减10元','减20元','减30元','自定义改价'].map(d =>
+              <label class="field-label">
+                <span>4. 优惠 / 抹零</span>
+                <button type="button" class="btn-sm-tag pill-blue" style="padding:2px 7px;font-size:11.5px;" onclick="activateDirectPrice()">✏️ 直接改实收价</button>
+              </label>
+              <select class="f-select" onchange="onSaleDiscountChange(this.value)">
+                ${['原价不优惠','减5元','减10元','减20元','减30元','直接填实收价'].map(d =>
                   `<option value="${d}" ${state.sale.discount === d ? 'selected' : ''}>${d}</option>`
                 ).join('')}
               </select>
@@ -1190,49 +1622,107 @@
             </div>
           </div>
 
-          ${state.sale.discount === '自定义改价' ? `
-            <div class="field-group">
-              <label class="field-label">自定义实收总金额（元）</label>
-              <input type="number" class="f-input c-green" placeholder="输入实际收款总额"
+          ${state.sale.discount === '直接填实收价' ? `
+            <div class="field-group" style="background:#EFF6FF;padding:10px;border-radius:12px;border:1.5px solid #BFDBFE;">
+              <label class="field-label c-blue">
+                <span>直接输入实收总金额（元）</span>
+                <span style="font-size:12px;">原价 ¥${num.baseTotal}</span>
+              </label>
+              <input id="sale-custom-amt-input" type="number" inputmode="decimal" class="f-input c-green"
+                style="font-size:20px;font-weight:900;"
+                placeholder="如 150"
                 value="${state.sale.customAmount}"
                 oninput="state.sale.customAmount=this.value; updateSaleStrip();" />
             </div>
           ` : ''}
 
-          <div id="sale-check-strip" class="summary-strip">
-            实收 ¥${num.actual} · 预估毛利 ¥${num.profit} · 卖后余 ${num.remain} 双
+          <div id="sale-check-strip" class="summary-strip ${isDanger ? 'danger-strip' : ''}">
+            ${buildSaleStripHTML(num)}
           </div>
 
           <button class="btn-primary-xl" onclick="submitSale()">💰 确认收款并扣库存</button>
         </div>
 
-        <!-- Today's Sales Feed -->
+        <!-- Today's Sales Feed + 10-Second Closing Reconciliation Bar -->
         <div class="card">
           <div class="card-title">
             <span>🧾 今日卖鞋流水（${todaySales.length}单）</span>
-            <span class="pill pill-green">${today}</span>
+            <span class="pill pill-green">${today}${todayWeather && todayWeather.note ? ' · 📝' : ''}</span>
           </div>
+
+          <!-- 10-Second Reconciliation Bar -->
+          <div class="recon-bar">
+            <span>微信 <strong class="c-green">¥${payTotals['微信'].toFixed(0)}</strong></span>
+            <span>｜</span>
+            <span>支付宝 <strong class="c-blue">¥${payTotals['支付宝'].toFixed(0)}</strong></span>
+            <span>｜</span>
+            <span>现金 <strong class="c-amber">¥${payTotals['现金'].toFixed(0)}</strong></span>
+            ${payTotals['混合'] > 0 ? `<span>｜</span><span>混合 <strong>¥${payTotals['混合'].toFixed(0)}</strong></span>` : ''}
+          </div>
+
           ${todaySales.length === 0 ? `
             <div class="c-muted" style="text-align:center;padding:12px 0;font-size:14px;">今天还没有开单记录</div>
-          ` : todaySales.map(s => `
-            <div class="feed-row">
-              <div style="min-width:0;flex:1;">
-                <div class="fw-900">
-                  <span class="c-blue">${s.style_code}-${s.size}码</span> ×${s.qty}
-                  <span class="c-green" style="margin-left:6px;">¥${s.actual_amount}</span>
+          ` : todaySales.map(s => {
+            const w = state.weathers.find(x => x.weather_date === s.sale_date);
+            const wTag = w
+              ? `<div class="weather-tag">${getWeatherEmoji(w.weather)} ${w.weather} ${w.temp_low}~${w.temp_high}℃ · ${w.season}</div>`
+              : '';
+            return `
+              <div class="feed-row">
+                <div style="min-width:0;flex:1;">
+                  <div class="fw-900">
+                    <span class="c-blue">${s.style_code}-${s.size}码</span> ×${s.qty}
+                    <span class="c-green" style="margin-left:6px;">¥${s.actual_amount}</span>
+                    ${Number(s.profit) < 0 ? `<span class="pill pill-red" style="margin-left:4px;">亏¥${Math.abs(Number(s.profit))}</span>` : ''}
+                  </div>
+                  <div class="c-muted" style="font-size:12.5px;">
+                    ${s.style_name} · ${s.payment_method} · ${s.operator} · ${(s.created_at || '').slice(11, 16)}
+                  </div>
+                  ${wTag}
                 </div>
-                <div class="c-muted" style="font-size:12.5px;">
-                  ${s.style_name} · ${s.payment_method} · ${s.operator} · ${(s.created_at || '').slice(11, 16)}
-                </div>
+                <button class="btn-sm-tag pill-red" onclick="jumpToAbnormal('${s.style_code}','${s.size}',${s.actual_amount})">退换/改错</button>
               </div>
-              <button class="btn-sm-tag pill-red" onclick="jumpToAbnormal('${s.style_code}','${s.size}',${s.actual_amount})">退换/改错</button>
-            </div>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
       `;
     }
 
+    // Targeted DOM update on search input so focus is never lost
+    function onSaleSearchInput(val) {
+      state.sale.search = val;
+      const filtered = getFilteredSaleStyles();
+      const sel = document.getElementById('sale-style-select');
+      if (!sel) return;
+      if (filtered.length === 0) {
+        sel.innerHTML = `<option value="">未找到匹配鞋款</option>`;
+        return;
+      }
+      if (!filtered.some(s => s.code === state.sale.styleCode)) {
+        state.sale.styleCode = filtered[0].code;
+        const sks = getSkusByStyle(state.sale.styleCode);
+        const av = sks.find(k => k.stock > 0) || sks[0];
+        state.sale.size = av ? av.size : '40';
+      }
+      sel.innerHTML = filtered.map(st => {
+        const tot = getStyleTotalStock(st.code);
+        return `<option value="${st.code}" ${st.code === state.sale.styleCode ? 'selected' : ''}>${st.code} ${st.name} (总余${tot}双) ¥${st.retail_price}</option>`;
+      }).join('');
+
+      const sizeSel = document.getElementById('sale-size-select');
+      if (sizeSel) {
+        const skus = getSkusByStyle(state.sale.styleCode);
+        sizeSel.innerHTML = skus.map(k => `
+          <option value="${k.size}" ${k.size === state.sale.size ? 'selected' : ''}>
+            ${k.size}码 ${k.stock < 0 ? `(缺${Math.abs(k.stock)}双)` : (k.stock === 0 ? '(已断码)' : `(余${k.stock}双)`)}
+          </option>
+        `).join('');
+      }
+      updateSaleStrip();
+    }
+
     function onSaleStyleChange(code) {
+      if (!code) return;
       state.sale.styleCode = code;
       const skus = getSkusByStyle(code);
       const avail = skus.find(k => k.stock > 0) || skus[0];
@@ -1242,21 +1732,38 @@
       renderMain();
     }
 
+    function onSaleDiscountChange(val) {
+      state.sale.discount = val;
+      if (val === '直接填实收价' && state.sale.customAmount === '') {
+        const num = calcSaleNumbers();
+        state.sale.customAmount = String(num.baseTotal);
+      }
+      renderMain();
+      if (val === '直接填实收价') {
+        const inp = document.getElementById('sale-custom-amt-input');
+        if (inp) { inp.focus(); inp.select(); }
+      }
+    }
+
+    function activateDirectPrice() {
+      const num = calcSaleNumbers();
+      state.sale.discount = '直接填实收价';
+      state.sale.customAmount = String(num.baseTotal);
+      renderMain();
+      const inp = document.getElementById('sale-custom-amt-input');
+      if (inp) { inp.focus(); inp.select(); }
+    }
+
     function updateSaleStrip() {
       const el = document.getElementById('sale-check-strip');
       if (!el) return;
       const num = calcSaleNumbers();
-      el.textContent = `实收 ¥${num.actual} · 预估毛利 ¥${num.profit} · 卖后余 ${num.remain} 双`;
+      const isDanger = num.remain < 0 || num.profit < 0;
+      el.className = `summary-strip ${isDanger ? 'danger-strip' : ''}`;
+      el.textContent = buildSaleStripHTML(num);
     }
 
-    async function submitSale() {
-      const st = getStyle(state.sale.styleCode);
-      if (!st) return;
-      const num = calcSaleNumbers();
-      if (num.curStock <= 0) {
-        showToast('该尺码当前库存为 0（已断码），请确认尺码或先补货', 'warn');
-        return;
-      }
+    async function executeSaleWrite(st, num) {
       showLoading('正在记账并扣减库存...');
       try {
         await sb.insert('sales', {
@@ -1276,10 +1783,11 @@
           operator: state.operator
         });
 
+        // Save exact resulting stock (allowing negative values to surface discrepancies in stocktake)
         await sb.upsert('shoe_skus', {
           style_code: st.code,
           size: state.sale.size,
-          stock: Math.max(0, num.curStock - num.qty),
+          stock: num.curStock - num.qty,
           updated_at: new Date().toISOString()
         }, 'style_code,size');
 
@@ -1295,6 +1803,30 @@
       }
     }
 
+    async function submitSale() {
+      const st = getStyle(state.sale.styleCode);
+      if (!st) return;
+      const num = calcSaleNumbers();
+      if (num.remain < 0 || num.profit < 0) {
+        const lines = [];
+        if (num.remain < 0) {
+          lines.push(`• 库存不足：${st.code}-${state.sale.size}码 当前余 ${num.curStock} 双，卖出 ${num.qty} 双后将变为 ${num.remain} 双（负库存将自动归集到盘点页待核对）。`);
+        }
+        if (num.profit < 0) {
+          lines.push(`• 低于进货价：实收 ¥${num.actual}，进价成本 ¥${num.cost * num.qty}，本单亏损 ¥${Math.abs(num.profit)}。`);
+        }
+        showConfirm(
+          '⚠️ 异常开单提醒',
+          lines.join('\n\n') + '\n\n请核对无误后再确认放行。',
+          () => executeSaleWrite(st, num),
+          '仍要开单（放行）',
+          '取消核对'
+        );
+        return;
+      }
+      await executeSaleWrite(st, num);
+    }
+
     function jumpToAbnormal(styleCode, size, amount) {
       state.ab.type = '顾客退货';
       state.ab.styleCode = styleCode;
@@ -1305,20 +1837,23 @@
     }
 
     // =========================================================================
-    // 6. MODULE 2: 📋 库存总清单
+    // 7. MODULE 2: 📋 库存总清单（动态大类 + 黄金码/滞销预警 + 导出表格）
     // =========================================================================
     function renderInventoryTab(el) {
-      const totalPairs = state.skus.reduce((s, k) => s + Math.max(0, Number(k.stock)), 0);
+      const totalPairs = state.skus.reduce((s, k) => s + Number(k.stock), 0);
       const outCount = state.skus.filter(k => Number(k.stock) <= 0).length;
-      const cats = ['全部大类', '男鞋', '女鞋', '老人鞋', '童鞋', '拖鞋/凉鞋'];
+      const cats = ['全部大类', ...state.categories];
+      const recentSalesMap = getRecent30DaySalesMap();
 
       const kw = state.inv.keyword.trim().toLowerCase();
       const list = state.styles.filter(st => {
         if (state.inv.category !== '全部大类' && st.category !== state.inv.category) return false;
         if (kw && !st.code.toLowerCase().includes(kw) && !st.name.toLowerCase().includes(kw)) return false;
         const skus = getSkusByStyle(st.code);
+        if (state.inv.status === '黄金码紧缺') return hasGoldenShortage(st);
         if (state.inv.status === '快断码(≤2)') return skus.some(k => k.stock > 0 && k.stock <= 2);
         if (state.inv.status === '已断码(=0)') return skus.some(k => k.stock <= 0);
+        if (state.inv.status === '30天滞销') return isSlowMovingStyle(st.code, recentSalesMap);
         return true;
       });
 
@@ -1329,13 +1864,14 @@
               ${cats.map(c => `<option value="${c}" ${state.inv.category === c ? 'selected' : ''}>${c}</option>`).join('')}
             </select>
             <select class="f-select" onchange="state.inv.status=this.value; renderMain()">
-              ${['全部','快断码(≤2)','已断码(=0)'].map(s => `<option value="${s}" ${state.inv.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              ${['全部','黄金码紧缺','快断码(≤2)','已断码(=0)','30天滞销'].map(s => `<option value="${s}" ${state.inv.status === s ? 'selected' : ''}>${s}</option>`).join('')}
             </select>
           </div>
-          <div class="flex-between">
-            <input class="f-input" style="flex:1;" placeholder="搜鞋号或名称，如 D08" value="${state.inv.keyword}"
+          <div class="flex-between" style="gap:6px;">
+            <input class="f-input f-input-sm" style="flex:1;min-height:46px;" placeholder="搜鞋号或名称，如 D08" value="${state.inv.keyword}"
               oninput="state.inv.keyword=this.value; renderMain()" />
-            <button class="btn-blue-lg" style="width:auto;min-height:48px;white-space:nowrap;" onclick="openModal('add-style-modal')">➕ 新增鞋款</button>
+            <button class="btn-outline" style="min-height:46px;white-space:nowrap;padding:6px 10px;" onclick="exportBackupCSV()">📥 导出表格</button>
+            <button class="btn-blue-lg" style="width:auto;min-height:46px;white-space:nowrap;padding:6px 12px;font-size:14.5px;" onclick="openModal('add-style-modal')">➕ 新增</button>
           </div>
           <div class="flex-between mt-2" style="font-size:13.5px;color:var(--text-2);padding-top:8px;border-top:1px solid var(--border);">
             <span>共 <strong>${state.styles.length}</strong> 款</span>
@@ -1346,15 +1882,19 @@
 
         ${list.map(st => {
           const skus = getSkusByStyle(st.code);
-          const tot = skus.reduce((s, k) => s + Math.max(0, Number(k.stock)), 0);
+          const tot = skus.reduce((s, k) => s + Number(k.stock), 0);
+          const goldWarn = hasGoldenShortage(st);
+          const slowWarn = isSlowMovingStyle(st.code, recentSalesMap);
           return `
             <div class="card">
               <div class="flex-between">
-                <div>
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
                   <span class="pill pill-blue" style="font-size:13.5px;">${st.code}</span>
-                  <strong style="font-size:16px;margin-left:4px;">${st.name}</strong>
+                  <strong style="font-size:16px;">${st.name}</strong>
+                  ${goldWarn ? `<span class="pill pill-red">🔥黄金码告急</span>` : ''}
+                  ${slowWarn ? `<span class="pill pill-amber">💤30天零动销</span>` : ''}
                 </div>
-                <strong class="c-blue" style="font-size:16px;">余 ${tot} 双</strong>
+                <strong class="${tot < 0 ? 'c-red' : 'c-blue'}" style="font-size:16px;white-space:nowrap;">余 ${tot} 双</strong>
               </div>
               <div class="flex-between mt-2" style="font-size:13px;color:var(--text-2);">
                 <span>${st.category} · ${st.sub_category} · 进¥${st.cost_price} / 售¥${st.retail_price}</span>
@@ -1362,18 +1902,20 @@
               </div>
               <div class="size-grid">
                 ${skus.map(k => {
-                  const cls = k.stock <= 0 ? 'out' : (k.stock <= 2 ? 'low' : 'ok');
+                  const isGold = isGoldenSize(st.category, k.size);
+                  const cls = k.stock < 0 ? 'neg' : (k.stock === 0 ? 'out' : (k.stock <= 2 ? 'low' : 'ok'));
+                  const stockText = k.stock < 0 ? `缺${Math.abs(k.stock)}` : (k.stock === 0 ? '断码' : `${k.stock}双`);
                   return `
                     <button class="size-chip ${cls}" onclick="jumpToSell('${st.code}','${k.size}')">
-                      <div style="font-size:13.5px;font-weight:900;">${k.size}</div>
-                      <div style="font-size:12px;font-weight:700;">${k.stock <= 0 ? '断码' : k.stock + '双'}</div>
+                      <div style="font-size:13.5px;font-weight:900;">${k.size}${isGold ? '★' : ''}</div>
+                      <div style="font-size:12px;font-weight:700;">${stockText}</div>
                     </button>
                   `;
                 }).join('')}
               </div>
             </div>
           `;
-        }).join('')}
+        }).join('') || `<div class="card c-muted" style="text-align:center;padding:24px;">当前筛选条件下暂无鞋款</div>`}
       `;
     }
 
@@ -1382,6 +1924,7 @@
       state.sale.size = size;
       state.sale.qty = 1;
       state.sale.discount = '原价不优惠';
+      state.sale.hideOutOfStock = false;
       switchTab('sale');
     }
 
@@ -1428,7 +1971,7 @@
     }
 
     // =========================================================================
-    // 7. MODULE 3: 📦 整套 / 整批进货
+    // 8. MODULE 3: 📦 整套 / 整批进货
     // =========================================================================
     function applyInboundTemplate(tplKey, shouldRender = true) {
       state.inbound.tplKey = tplKey;
@@ -1608,7 +2151,6 @@
         }));
         await sb.insert('purchases', purchaseRows);
 
-        // Accumulate SKU stocks
         const deltaMap = {};
         cart.forEach(c => {
           Object.entries(c.sizeDetails).forEach(([sz, q]) => {
@@ -1639,7 +2181,7 @@
     }
 
     // =========================================================================
-    // 8. MODULE 4: ✅ 总清单月度盘点
+    // 9. MODULE 4: ✅ 总清单月度盘点（含负库存异常待核对队列）
     // =========================================================================
     function initStocktakeDraft() {
       state.skus.forEach(k => {
@@ -1657,6 +2199,8 @@
       const prevD = new Date(); prevD.setMonth(prevD.getMonth() - 1);
       months.push(`${prevD.getFullYear()}-${String(prevD.getMonth() + 1).padStart(2, '0')}`);
 
+      const negSkus = state.skus.filter(k => Number(k.stock) < 0);
+
       let diffItems = 0, totalDiffQty = 0, totalDiffCost = 0;
       state.skus.forEach(k => {
         const d = state.st.draft[`${k.style_code}-${k.size}`];
@@ -1670,8 +2214,12 @@
       });
 
       const visibleStyles = state.styles.filter(st => {
+        const skus = getSkusByStyle(st.code);
+        if (state.st.filter === '仅看负库存') {
+          return skus.some(k => Number(k.stock) < 0);
+        }
         if (state.st.filter === '仅看有差异') {
-          return getSkusByStyle(st.code).some(k => {
+          return skus.some(k => {
             const d = state.st.draft[`${k.style_code}-${k.size}`];
             return d && d.actual !== k.stock;
           });
@@ -1680,6 +2228,28 @@
       });
 
       el.innerHTML = `
+        ${negSkus.length > 0 ? `
+          <div class="card" style="border:2px solid var(--danger);background:var(--danger-bg);">
+            <div class="card-title c-red">
+              <span>🚨 待核对异常：负库存尺码（${negSkus.length}项）</span>
+              <button class="btn-sm-tag" style="background:var(--danger);color:#fff;" onclick="state.st.filter='仅看负库存'; renderMain()">只看负库存</button>
+            </div>
+            <div style="font-size:13px;color:var(--danger-dark);margin-bottom:8px;">以下尺码曾出现超卖/漏录进货，请核对货架实际数量并平账：</div>
+            ${negSkus.map(k => {
+              const st = getStyle(k.style_code);
+              return `
+                <div class="feed-row" style="border-color:#FECACA;">
+                  <div>
+                    <strong class="c-red">${k.style_code}-${k.size}码</strong> ${st ? st.name : ''}
+                    <span class="pill pill-red" style="margin-left:4px;">账面 ${k.stock} 双</span>
+                  </div>
+                  <button class="btn-sm-tag pill-blue" onclick="focusNegSku('${k.style_code}')">去核对</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+
         <div class="card">
           <div class="grid-2">
             <div>
@@ -1691,7 +2261,7 @@
             <div>
               <label class="field-label">筛选范围</label>
               <select class="f-select" onchange="state.st.filter=this.value; renderMain()">
-                ${['全部鞋款','仅看有差异'].map(f => `<option value="${f}" ${state.st.filter === f ? 'selected' : ''}>${f}</option>`).join('')}
+                ${['全部鞋款','仅看有差异','仅看负库存'].map(f => `<option value="${f}" ${state.st.filter === f ? 'selected' : ''}>${f}</option>`).join('')}
               </select>
             </div>
           </div>
@@ -1705,7 +2275,7 @@
           });
           const collapsed = !!state.st.collapsed[st.code];
           return `
-            <div class="card" style="border-color:${allOk ? '#10B981' : 'var(--border)'};background:${allOk ? '#F0FDF4' : '#fff'};">
+            <div id="st-card-${st.code}" class="card" style="border-color:${allOk ? '#10B981' : 'var(--border)'};background:${allOk ? '#F0FDF4' : '#fff'};">
               <div class="flex-between">
                 <button style="text-align:left;font-size:15.5px;font-weight:900;color:var(--text-1);" onclick="state.st.collapsed['${st.code}']=!state.st.collapsed['${st.code}']; renderMain()">
                   <span class="c-blue">${st.code}</span> ${st.name}
@@ -1720,15 +2290,19 @@
                     const key = `${k.style_code}-${k.size}`;
                     const d = state.st.draft[key];
                     const diff = d.actual - k.stock;
+                    const isNeg = Number(k.stock) < 0;
                     return `
-                      <div class="st-row ${diff !== 0 ? 'diff' : ''}">
-                        <div style="min-width:78px;"><strong>${k.size}码</strong> <span class="c-muted" style="font-size:12px;">账${k.stock}</span></div>
+                      <div class="st-row ${isNeg ? 'neg-row' : (diff !== 0 ? 'diff' : '')}">
+                        <div style="min-width:82px;">
+                          <strong>${k.size}码</strong>
+                          <span class="${isNeg ? 'c-red fw-900' : 'c-muted'}" style="font-size:12px;">账${k.stock}</span>
+                        </div>
                         <div style="display:flex;align-items:center;gap:6px;">
                           <button class="step-btn" onclick="setStDraft('${key}', ${Math.max(0, d.actual - 1)})">-</button>
                           <input type="number" class="st-input" value="${d.actual}" onchange="setStDraft('${key}', Math.max(0, Number(this.value)||0))" />
-                          <button class="step-btn" onclick="setStDraft('${key}', ${d.actual + 1})">+</button>
+                          <button class="step-btn" onclick="setStDraft('${key}', ${Math.max(0, d.actual) + 1})">+</button>
                         </div>
-                        <div style="min-width:58px;text-align:right;font-size:13px;font-weight:800;">
+                        <div style="min-width:60px;text-align:right;font-size:13px;font-weight:800;">
                           ${diff === 0 ? (d.ok ? '<span class="c-green">相符</span>' : '<span class="c-muted">待核</span>') : (diff > 0 ? `<span class="c-blue">+${diff}盈</span>` : `<span class="c-red">${diff}亏</span>`)}
                         </div>
                       </div>
@@ -1748,6 +2322,14 @@
           <button class="btn-primary-xl" onclick="commitStocktake()">✅ 确认平账并更新库存（${diffItems}处差异）</button>
         </div>
       `;
+    }
+
+    function focusNegSku(code) {
+      state.st.filter = '仅看负库存';
+      state.st.collapsed[code] = false;
+      renderMain();
+      const card = document.getElementById(`st-card-${code}`);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     function markStyleStockOk(code) {
@@ -1807,6 +2389,7 @@
         await sb.upsert('shoe_skus', upsertSkus, 'style_code,size');
         state.st.draft = {};
         state.st.collapsed = {};
+        state.st.filter = '全部鞋款';
         await syncAllData(false);
         showToast(`✅ 月度盘点平账完成！共调整 ${rows.length} 处尺码`);
       } catch (err) {
@@ -1817,7 +2400,7 @@
     }
 
     // =========================================================================
-    // 9. MODULE 5: 🔄 异常退换 / 一步换码
+    // 10. MODULE 5: 🔄 异常退换 / 一步换码
     // =========================================================================
     function renderAbnormalTab(el) {
       const ab = state.ab;
@@ -1957,7 +2540,7 @@
 
         const upserts = [];
         const oldStock = getSkuStock(ab.styleCode, ab.size);
-        const oldNext = Math.max(0, oldStock + (isEx ? qty : ab.direction * qty));
+        const oldNext = oldStock + (isEx ? qty : ab.direction * qty);
         upserts.push({ style_code: ab.styleCode, size: ab.size, stock: oldNext, updated_at: new Date().toISOString() });
 
         if (isEx) {
@@ -1965,7 +2548,7 @@
           upserts.push({
             style_code: ab.newStyleCode,
             size: ab.newSize,
-            stock: Math.max(0, newStock - qty),
+            stock: newStock - qty,
             updated_at: new Date().toISOString()
           });
         }
@@ -1983,11 +2566,79 @@
     }
 
     // =========================================================================
-    // 10. MODULE 6: 📊 进货看板与设置（含纯 SVG 图表 & 天气复盘）
+    // 11. MODULE 6: 📊 进货看板与设置（天气×季节复盘 + 黄金码/滞销预警 + 品类管理）
     // =========================================================================
+    function buildWeatherSeasonReviewHTML() {
+      const wGroups = { '晴/多云': [], '阴/雨': [], '雨雪/降温': [] };
+      const sGroups = { '春季': [], '夏季': [], '秋季': [], '冬季': [] };
+
+      state.sales.forEach(s => {
+        const w = state.weathers.find(x => x.weather_date === s.sale_date);
+        const wName = w ? w.weather : '多云';
+        const sName = w ? w.season : getSeasonByDate(s.sale_date);
+        const wg = getWeatherGroup(wName);
+        if (wGroups[wg]) wGroups[wg].push(s);
+        if (sGroups[sName]) sGroups[sName].push(s);
+      });
+
+      function summarize(arr) {
+        const qty = arr.reduce((a, x) => a + Number(x.qty || 0), 0);
+        const rev = arr.reduce((a, x) => a + Number(x.actual_amount || 0), 0);
+        const profit = arr.reduce((a, x) => a + Number(x.profit || 0), 0);
+        const subMap = {};
+        arr.forEach(x => {
+          const label = x.sub_category || x.style_name || x.style_code;
+          subMap[label] = (subMap[label] || 0) + Number(x.qty || 0);
+        });
+        const topEntry = Object.entries(subMap).sort((a, b) => b[1] - a[1])[0];
+        const topText = topEntry ? `${topEntry[0]}(${topEntry[1]}双)` : '-';
+        return { qty, rev, profit, topText };
+      }
+
+      return `
+        <div style="font-size:13px;font-weight:800;color:var(--text-2);margin-top:4px;">按天气类型汇总</div>
+        <div style="overflow-x:auto;">
+          <table class="review-table">
+            <thead><tr><th>天气类型</th><th>销量</th><th>实收</th><th>毛利</th><th>最走量品类</th></tr></thead>
+            <tbody>
+              ${Object.entries(wGroups).map(([k, arr]) => {
+                const sm = summarize(arr);
+                return `<tr>
+                  <td><strong>${k}</strong></td>
+                  <td class="c-blue fw-900">${sm.qty}双</td>
+                  <td class="c-green fw-900">¥${sm.rev.toFixed(0)}</td>
+                  <td>¥${sm.profit.toFixed(0)}</td>
+                  <td>${sm.topText}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="font-size:13px;font-weight:800;color:var(--text-2);margin-top:12px;">按季节汇总</div>
+        <div style="overflow-x:auto;">
+          <table class="review-table">
+            <thead><tr><th>季节</th><th>销量</th><th>实收</th><th>毛利</th><th>最走量品类</th></tr></thead>
+            <tbody>
+              ${Object.entries(sGroups).map(([k, arr]) => {
+                const sm = summarize(arr);
+                return `<tr>
+                  <td><strong>${k}</strong></td>
+                  <td class="c-blue fw-900">${sm.qty}双</td>
+                  <td class="c-green fw-900">¥${sm.rev.toFixed(0)}</td>
+                  <td>¥${sm.profit.toFixed(0)}</td>
+                  <td>${sm.topText}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
     function renderDashboardTab(el) {
       const curMonth = getTodayStr().slice(0, 7);
-      const totalStock = state.skus.reduce((s, k) => s + Math.max(0, Number(k.stock)), 0);
+      const totalStock = state.skus.reduce((s, k) => s + Number(k.stock), 0);
       const totalCost = state.skus.reduce((s, k) => {
         const st = getStyle(k.style_code);
         return s + Math.max(0, Number(k.stock)) * (st ? Number(st.cost_price) : 0);
@@ -1999,6 +2650,20 @@
         .filter(a => (a.created_at || '').startsWith(curMonth))
         .reduce((s, a) => s + Number(a.refund_amount), 0);
       const outSkus = state.skus.filter(k => Number(k.stock) <= 0).length;
+
+      // Golden size shortage list (stock <= 1)
+      const goldenShortList = state.skus.filter(k => {
+        const st = getStyle(k.style_code);
+        return st && isGoldenSize(st.category, k.size) && Number(k.stock) <= 1;
+      }).sort((a, b) => a.stock - b.stock);
+
+      // 30-day slow moving styles
+      const recentSalesMap = getRecent30DaySalesMap();
+      const slowStyles = state.styles.filter(st => isSlowMovingStyle(st.code, recentSalesMap)).map(st => {
+        const pairs = getStyleTotalStock(st.code);
+        return { ...st, pairs, costVal: pairs * Number(st.cost_price || 0) };
+      }).sort((a, b) => b.costVal - a.costVal);
+
       const lowList = state.skus.filter(k => Number(k.stock) <= 2).sort((a, b) => a.stock - b.stock);
 
       el.innerHTML = `
@@ -2017,6 +2682,15 @@
           <div class="kpi-mini"><div class="kpi-mini-l">已断码 SKU</div><div class="kpi-mini-v c-red">${outSkus} 个</div></div>
         </div>
 
+        <!-- Weather x Season Reorder Review -->
+        <div class="card">
+          <div class="card-title">
+            <span>🌦️ 天气 × 季节进货复盘</span>
+            <span class="pill pill-blue">共 ${state.sales.length} 笔历史单</span>
+          </div>
+          ${buildWeatherSeasonReviewHTML()}
+        </div>
+
         <!-- 3 Inline SVG Charts -->
         <div class="dash-chart-grid">
           <div class="card">
@@ -2033,13 +2707,52 @@
           </div>
         </div>
 
+        <!-- Golden Size Shortage Alert -->
+        <div class="card" style="border-color:#FECACA;">
+          <div class="card-title">
+            <span>🔥 黄金码断码补货预警（库存 ≤ 1）</span>
+            <span class="pill pill-red">${goldenShortList.length} 项</span>
+          </div>
+          ${goldenShortList.slice(0, 15).map(k => {
+            const st = getStyle(k.style_code);
+            return `
+              <div class="feed-row">
+                <div>
+                  <strong class="c-red">${k.style_code}-${k.size}码★</strong> ${st ? st.name : ''}
+                  <span class="pill ${k.stock <= 0 ? 'pill-red' : 'pill-amber'}" style="margin-left:6px;">
+                    ${k.stock < 0 ? `负库存${k.stock}` : (k.stock === 0 ? '已断码' : `仅余${k.stock}双`)}
+                  </span>
+                </div>
+                <button class="btn-sm-tag pill-blue" onclick="jumpToInbound('${k.style_code}')">去补货</button>
+              </div>
+            `;
+          }).join('') || '<div class="c-muted" style="text-align:center;font-size:14px;">目前所有黄金码库存充足</div>'}
+        </div>
+
+        <!-- 30-Day Slow-Moving Clearance Alert -->
+        <div class="card" style="border-color:#FDE68A;">
+          <div class="card-title">
+            <span>💤 30天滞销款清仓提示（零动销）</span>
+            <span class="pill pill-amber">${slowStyles.length} 款</span>
+          </div>
+          ${slowStyles.map(st => `
+            <div class="feed-row">
+              <div>
+                <div class="fw-900"><span class="c-blue">${st.code}</span> ${st.name} · 余 ${st.pairs} 双</div>
+                <div class="c-muted" style="font-size:12.5px;">压货成本 <strong class="c-amber">¥${st.costVal.toFixed(0)}</strong> · 建议摆门口做特价引流清尾货</div>
+              </div>
+              <button class="btn-sm-tag pill-amber" onclick="jumpToSell('${st.code}','${(getSkusByStyle(st.code).find(k=>k.stock>0)?.size)||'40'}')">去开单</button>
+            </div>
+          `).join('') || '<div class="c-muted" style="text-align:center;font-size:14px;">近 30 天所有在库鞋款均有动销</div>'}
+        </div>
+
         <!-- Low Stock List -->
         <div class="card">
           <div class="card-title">
             <span>🚨 断码与快断码补货清单（库存 ≤ 2）</span>
             <span class="pill pill-red">${lowList.length} 项</span>
           </div>
-          ${lowList.slice(0, 15).map(k => {
+          ${lowList.slice(0, 12).map(k => {
             const st = getStyle(k.style_code);
             return `
               <div class="feed-row">
@@ -2062,7 +2775,7 @@
           ${state.weathers.slice(0, 7).map(w => `
             <div class="feed-row">
               <div>
-                <div class="fw-900">${w.weather_date} · ${w.weather} (${w.temp_low}~${w.temp_high}℃ · ${w.temp_zone})</div>
+                <div class="fw-900">${w.weather_date} · ${getWeatherEmoji(w.weather)} ${w.weather} (${w.temp_low}~${w.temp_high}℃ · ${w.temp_zone})</div>
                 <div class="c-muted" style="font-size:13px;">${w.note || '暂无经营备注'}</div>
               </div>
               <span class="pill pill-gray">${w.season}</span>
@@ -2070,9 +2783,43 @@
           `).join('') || '<div class="c-muted" style="text-align:center;font-size:14px;">暂无天气记录</div>'}
         </div>
 
-        <!-- Settings & Data Maintenance -->
+        <!-- Settings, Category Management & Data Maintenance -->
         <div class="card">
           <div class="card-title"><span>⚙️ 店铺设置与数据维护</span></div>
+
+          <!-- Category Management -->
+          <div style="padding:10px;background:#F9FAFB;border-radius:12px;border:1px solid var(--border);margin-bottom:12px;">
+            <div class="fw-900" style="font-size:14.5px;margin-bottom:6px;">🏷️ 鞋品品类管理（云端双机同步）</div>
+
+            <div style="font-size:13px;font-weight:700;color:var(--text-2);">鞋品大类</div>
+            <div class="chip-wrap">
+              ${state.categories.map(c => `
+                <span class="cat-chip">
+                  ${c}
+                  <button class="cat-chip-del" title="删除" onclick="removeCustomCategoryValue('cat','${c}')">×</button>
+                </span>
+              `).join('')}
+            </div>
+            <div class="flex-between" style="gap:6px;margin-bottom:10px;">
+              <input id="dash-add-cat" class="f-input f-input-sm" style="flex:1;" placeholder="添加新大类，如 劳保鞋" />
+              <button class="btn-sm-tag" style="background:var(--blue);color:#fff;min-height:40px;padding:0 14px;" onclick="dashAddCat('cat')">+ 添加</button>
+            </div>
+
+            <div style="font-size:13px;font-weight:700;color:var(--text-2);">细分品类</div>
+            <div class="chip-wrap">
+              ${state.subCategories.map(c => `
+                <span class="cat-chip">
+                  ${c}
+                  <button class="cat-chip-del" title="删除" onclick="removeCustomCategoryValue('sub','${c}')">×</button>
+                </span>
+              `).join('')}
+            </div>
+            <div class="flex-between" style="gap:6px;">
+              <input id="dash-add-sub" class="f-input f-input-sm" style="flex:1;" placeholder="添加新细分，如 雪地靴" />
+              <button class="btn-sm-tag" style="background:var(--blue);color:#fff;min-height:40px;padding:0 14px;" onclick="dashAddCat('sub')">+ 添加</button>
+            </div>
+          </div>
+
           <div class="grid-2 field-group">
             <input id="new-pin-input" type="password" inputmode="numeric" maxlength="4" class="f-input" placeholder="新 4 位数字密码" />
             <button class="btn-blue-lg" style="min-height:48px;" onclick="updatePinCode()">修改解锁密码</button>
@@ -2083,6 +2830,17 @@
           </div>
         </div>
       `;
+    }
+
+    async function dashAddCat(type) {
+      const inp = document.getElementById(type === 'cat' ? 'dash-add-cat' : 'dash-add-sub');
+      const val = inp.value.trim();
+      if (!val) {
+        showToast('请输入品类名称', 'warn');
+        return;
+      }
+      inp.value = '';
+      await addCustomCategoryValue(type, val, false);
     }
 
     function buildTempCatChart() {
@@ -2166,7 +2924,7 @@
     }
 
     // =========================================================================
-    // 11. WEATHER MODAL & SETTINGS ACTIONS
+    // 12. WEATHER MODAL, CSV EXPORT & SETTINGS ACTIONS
     // =========================================================================
     function openWeatherModal() {
       const today = getTodayStr();
@@ -2250,30 +3008,53 @@
       }
     }
 
+    function csvEsc(v) {
+      const s = String(v === null || v === undefined ? '' : v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
     function exportBackupCSV() {
-      let csv = '\uFEFF鞋品编号,鞋品名称,大类,细分品类,尺码,当前实时库存,进货价,零售价\n';
+      let csv = '\uFEFF【全店实时库存明细】\n';
+      csv += '编号,名称,大类,细分品类,尺码,是否黄金码,当前库存,进货价,零售价,库存成本小计\n';
       state.skus.forEach(k => {
         const st = getStyle(k.style_code) || {};
-        csv += `${k.style_code},${st.name || ''},${st.category || ''},${st.sub_category || ''},${k.size},${k.stock},${st.cost_price || 0},${st.retail_price || 0}\n`;
+        const cost = Number(st.cost_price || 0);
+        const subtotal = Math.max(0, Number(k.stock)) * cost;
+        const gold = isGoldenSize(st.category, k.size) ? '是' : '否';
+        csv += [
+          k.style_code, st.name || '', st.category || '', st.sub_category || '',
+          k.size, gold, k.stock, cost, st.retail_price || 0, subtotal
+        ].map(csvEsc).join(',') + '\n';
       });
-      csv += '\n销售日期,鞋品编号,名称,尺码,双数,实收金额,毛利,收款方式,操作人\n';
+
+      csv += '\n【销售流水与天气复盘明细】\n';
+      csv += '销售日期,天气,气温,季节,编号,名称,大类,细分品类,尺码,双数,优惠说明,实收金额,毛利,收款方式,操作人\n';
       state.sales.forEach(s => {
-        csv += `${s.sale_date},${s.style_code},${s.style_name},${s.size},${s.qty},${s.actual_amount},${s.profit},${s.payment_method},${s.operator}\n`;
+        const w = state.weathers.find(x => x.weather_date === s.sale_date);
+        const wStr = w ? w.weather : '';
+        const tStr = w ? `${w.temp_low}~${w.temp_high}℃` : '';
+        const seaStr = w ? w.season : getSeasonByDate(s.sale_date);
+        csv += [
+          s.sale_date, wStr, tStr, seaStr, s.style_code, s.style_name,
+          s.category || '', s.sub_category || '', s.size, s.qty,
+          s.discount_label || '', s.actual_amount, s.profit, s.payment_method, s.operator
+        ].map(csvEsc).join(',') + '\n';
       });
+
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `邾城街鞋店备份_${getTodayStr()}.csv`;
+      a.download = `邾城街鞋店底账备份_${getTodayStr()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('📥 备份表格已导出下载');
+      showToast('📥 库存与销售复盘表格已导出下载');
     }
 
     function askClearTestData() {
       showConfirm(
         '确认清空全部流水与测试鞋款？',
-        '此操作将清空销售、进货、盘点、异常记录及所有测试鞋款（保留店铺密码），清空后可开始录入你店里的真实鞋库。',
+        '此操作将清空销售、进货、盘点、异常记录及所有测试鞋款（保留店铺密码与自定义品类），清空后可开始录入你店里的真实鞋库。',
         async () => {
           showLoading('正在清空测试数据...');
           try {
@@ -2290,14 +3071,77 @@
           } finally {
             hideLoading();
           }
-        }
+        },
+        '确认清空',
+        '取消'
       );
     }
 
     // =========================================================================
-    // 12. BOOTSTRAP
+    // 13. BOTTOM 5-TAB SWIPE NAVIGATION (WITH ANTI-MISCLICK PROTECTION)
+    // =========================================================================
+    function initSwipeNavigation() {
+      const container = document.getElementById('main-content');
+      let startX = 0, startY = 0, tracking = false;
+
+      function hasOpenModal() {
+        return !document.getElementById('lock-screen').classList.contains('hidden') ||
+               Array.from(document.querySelectorAll('.modal-mask')).some(m => !m.classList.contains('hidden'));
+      }
+
+      function isInteractiveOrScrollable(target) {
+        let el = target;
+        while (el && el !== container && el !== document.body) {
+          if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(el.tagName)) return true;
+          if (el.classList && el.classList.contains('no-swipe')) return true;
+          if (el.scrollWidth > el.clientWidth + 4) {
+            const ov = window.getComputedStyle(el).overflowX;
+            if (ov === 'auto' || ov === 'scroll') return true;
+          }
+          el = el.parentElement;
+        }
+        return false;
+      }
+
+      container.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) { tracking = false; return; }
+        if (!BOTTOM_TABS.includes(state.activeTab) || hasOpenModal()) { tracking = false; return; }
+        if (isInteractiveOrScrollable(e.target)) { tracking = false; return; }
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      container.addEventListener('touchmove', (e) => {
+        if (!tracking || e.touches.length !== 1) return;
+        const dy = Math.abs(e.touches[0].clientY - startY);
+        const dx = Math.abs(e.touches[0].clientX - startX);
+        if (dy > 30 && dy > dx) {
+          tracking = false;
+        }
+      }, { passive: true });
+
+      container.addEventListener('touchend', (e) => {
+        if (!tracking || e.changedTouches.length !== 1) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) >= 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          const idx = BOTTOM_TABS.indexOf(state.activeTab);
+          if (dx < 0 && idx < BOTTOM_TABS.length - 1) {
+            switchTab(BOTTOM_TABS[idx + 1], 'left');
+          } else if (dx > 0 && idx > 0) {
+            switchTab(BOTTOM_TABS[idx - 1], 'right');
+          }
+        }
+      }, { passive: true });
+    }
+
+    // =========================================================================
+    // 14. BOOTSTRAP
     // =========================================================================
     window.onload = async function () {
+      initSwipeNavigation();
       await syncAllData(false);
       if (localStorage.getItem('shoe_unlocked') !== '1') {
         document.getElementById('lock-screen').classList.remove('hidden');
